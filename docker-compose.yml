@@ -1,0 +1,43 @@
+services:
+  nominatim:
+    image: mediagis/nominatim:5.2
+    container_name: nominatim-iran
+    restart: unless-stopped
+    ports:
+      - "7071:8080"
+    environment:
+      # Basic config
+      PBF_URL: https://download.geofabrik.de/asia/iran-latest.osm.pbf
+      NOMINATIM_IMPORT_STYLE: extratags
+      NOMINATIM_IMPORT_WIKIPEDIA: "1"
+
+      # Postgres tuning (adjust to your box)
+      NOMINATIM_POSTGRESQL_DATA_DIR: /var/lib/postgresql/16/main
+      PG_WORK_MEM: 64MB
+      PG_MAINTENANCE_WORK_MEM: 1GB
+
+      # Enable updates via Nominatim’s update system (osmosis/pyosmium)
+      NOMINATIM_ENABLE_UPDATES: "1"
+      NOMINATIM_REPLICATION_URL: https://download.geofabrik.de/asia/iran-updates
+      NOMINATIM_REPLICATION_UPDATE_INTERVAL: "86400"   # seconds (daily)
+      NOMINATIM_REPLICATION_MAX_DIFF: "2000"
+
+      # Optional, but recommended
+      NOMINATIM_THREADS: 4
+      UPDATES: enabled
+
+    volumes:
+      - nominatim-data:/var/lib/postgresql/16/main
+      - nominatim-logs:/var/log/postgresql
+    shm_size: "1g"
+    networks:
+      - nginx-network
+
+volumes:
+  nominatim-data:
+  nominatim-logs:
+
+networks:
+  nginx-network:
+    external: true
+    name: nginx-network
